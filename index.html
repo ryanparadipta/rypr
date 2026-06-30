@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ryan Paradipta | Professional Portfolio Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --color-bg: #FDFCF8;
+            --color-primary: #2D3748;
+            --color-secondary: #718096;
+            --color-accent: #319795;
+            --color-warm: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-primary);
+            scroll-behavior: smooth;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--color-accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        .impact-value {
+            background: linear-gradient(135deg, #2D3748 0%, #4A5568 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="fixed w-full z-50 bg-white/90 border-b border-gray-100 py-4 px-6 md:px-12 flex justify-between items-center">
+    <div class="font-bold text-xl tracking-tight text-slate-800">RYAN PARADIPTA</div>
+    <div class="hidden md:flex space-x-8 text-sm font-medium">
+        <a onclick="scrollToSection('home')" class="nav-link">Summary</a>
+        <a onclick="scrollToSection('impact')" class="nav-link">Impact</a>
+        <a onclick="scrollToSection('experience')" class="nav-link">Experience</a>
+        <a onclick="scrollToSection('skills')" class="nav-link">Skills</a>
+    </div>
+    <div class="text-xs text-teal-600 font-semibold border border-teal-200 px-3 py-1 rounded-full uppercase tracking-widest">Operations & Strategy Management</div>
+</nav>
+
+<main class="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
+    
+    <section id="home" class="mb-20 animate-fade-in">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">Driving Efficiency Through <span class="text-teal-600">Strategy & Data.</span></h1>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    Operations and strategy management professional with over 10 years of cross-functional experience in logistics, critical infrastructure, and capital markets. Focused on cost optimization, digital transformation, and robust corporate governance.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <div class="flex items-center space-x-2 text-sm text-slate-500">
+                        <span class="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold">📍</span>
+                        <span>Yogyakarta, Indonesia</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-sm text-slate-500">
+                        <span class="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold">✉</span>
+                        <span>ryan.paradipta@gmail.com</span>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold impact-value mb-1">10+</div>
+                    <div class="text-xs uppercase tracking-tighter text-slate-400">Years Experience</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold impact-value mb-1">10M</div>
+                    <div class="text-xs uppercase tracking-tighter text-slate-400">Liters/Month Distribution</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold impact-value mb-1">Zero</div>
+                    <div class="text-xs uppercase tracking-tighter text-slate-400">Workplace Accidents</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold impact-value mb-1">100%</div>
+                    <div class="text-xs uppercase tracking-tighter text-slate-400">Quota Fulfillment</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="impact" class="mb-20">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-4">Operational Impact Analysis</h2>
+            <p class="text-slate-500 max-w-2xl mx-auto">
+                Visualizing the scale of operational responsibility and the digital systems developed to enhance reporting accuracy and organizational efficiency.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div class="glass-card p-8 rounded-3xl">
+                <h3 class="text-lg font-bold mb-6 flex items-center">
+                    <span class="mr-2">📊</span> Core Competency Distribution
+                </h3>
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </div>
+            <div class="space-y-6">
+                <div class="p-6 border-l-4 border-teal-500 bg-white rounded-r-xl shadow-sm">
+                    <h4 class="font-bold text-slate-800 mb-2">Digitalization & Automation (VBA/AppSheet)</h4>
+                    <p class="text-sm text-slate-600">Built internal accounting software and inventory databases for improved CapEx efficiency and asset transparency.</p>
+                </div>
+                <div class="p-6 border-l-4 border-slate-800 bg-white rounded-r-xl shadow-sm">
+                    <h4 class="font-bold text-slate-800 mb-2">Large Scale Supply Chain Management</h4>
+                    <p class="text-sm text-slate-600">Managed industrial fuel distribution in East Kalimantan with 10 million liters/month volume, ensuring zero supply chain failures.</p>
+                </div>
+                <div class="p-6 border-l-4 border-teal-200 bg-white rounded-r-xl shadow-sm">
+                    <h4 class="font-bold text-slate-800 mb-2">Financial Governance & Strategy</h4>
+                    <p class="text-sm text-slate-600">Oversaw operational budgets up to IDR 100M and executed strategic monthly investment allocations of IDR 100M - 200M.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience" class="mb-20">
+        <div class="mb-12">
+            <h2 class="text-3xl font-bold mb-4">Professional Record</h2>
+            <p class="text-slate-500">Select an entity to view responsibilities and key strategic projects.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-4 mb-8 border-b border-slate-100">
+            <button onclick="showExp('smc')" id="tab-smc" class="exp-tab px-6 py-3 font-semibold text-sm transition-all tab-active">Sugih Maju Cemerlang</button>
+            <button onclick="showExp('kp')" id="tab-kp" class="exp-tab px-6 py-3 font-semibold text-sm transition-all text-slate-400">PT. Karissindo Persada</button>
+            <button onclick="showExp('cbu')" id="tab-cbu" class="exp-tab px-6 py-3 font-semibold text-sm transition-all text-slate-400">PT. Cakra Buanamas Utama</button>
+        </div>
+
+        <div id="exp-content" class="min-h-[400px]">
+            <!-- Dynamic Content Injected Here -->
+        </div>
+    </section>
+
+    <section id="skills" class="mb-20">
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="glass-card p-8 rounded-3xl col-span-1 md:col-span-1">
+                <h3 class="text-xl font-bold mb-6">Tech Stack</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-lg text-xs font-bold uppercase">Microsoft VBA</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">AppSheet</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">TradingView</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">Figma</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">VS Code</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">MS Office</span>
+                </div>
+                <div class="mt-8">
+                    <h3 class="text-xl font-bold mb-4">Education</h3>
+                    <div class="text-sm">
+                        <p class="font-bold text-slate-800">Universitas Islam Indonesia</p>
+                        <p class="text-slate-500 italic">Bachelor of Economics - Management</p>
+                        <p class="text-teal-600 font-semibold mt-1">GPA: 3.26</p>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-2 glass-card p-8 rounded-3xl">
+                <h3 class="text-xl font-bold mb-6">Soft Skills & Leadership</h3>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <div class="flex justify-between mb-1 text-sm">
+                            <span class="font-medium">Problem Solving</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
+                            <div class="bg-teal-500 h-2 rounded-full" style="width: 95%"></div>
+                        </div>
+                        <div class="flex justify-between mb-1 text-sm">
+                            <span class="font-medium">Team Leadership</span>
+                            <span>90%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
+                            <div class="bg-teal-500 h-2 rounded-full" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1 text-sm">
+                            <span class="font-medium">B2B Negotiation</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
+                            <div class="bg-slate-700 h-2 rounded-full" style="width: 85%"></div>
+                        </div>
+                        <div class="flex justify-between mb-1 text-sm">
+                            <span class="font-medium">Cultural Intelligence</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
+                            <div class="bg-slate-700 h-2 rounded-full" style="width: 92%"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-6 text-sm text-slate-500 leading-relaxed italic">
+                    "Possesses a unique ability to bridge corporate policy with local workforce aspirations through a culturally nuanced approach that effectively prevents operational downtime."
+                </p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="bg-slate-900 text-white py-12 px-6 text-center">
+    <p class="text-slate-400 text-sm mb-4 uppercase tracking-widest">Connect & Network</p>
+    <div class="flex justify-center space-x-6 mb-8">
+        <a href="https://linkedin.com/in/ryanparadipta" target="_blank" class="hover:text-teal-400 transition-colors underline">LinkedIn</a>
+        <a href="mailto:ryan.paradipta@gmail.com" class="hover:text-teal-400 transition-colors underline">Email</a>
+    </div>
+    <p class="text-xs text-slate-500">© 2024 Ryan Paradipta. Digital Portfolio SPA. All Rights Reserved.</p>
+</footer>
+
+<script>
+    const experiences = {
+        smc: {
+            title: "Founder & Technical Analyst",
+            company: "Sugih Maju Cemerlang",
+            period: "Apr 2021 – Present",
+            desc: "Founded a financial education platform for capital market analysis, specializing in strategic partnerships with top-tier Indonesian securities.",
+            highlights: [
+                "Technical Analyst Mentor for KB Valbury Sekuritas (2024-Present).",
+                "Technical Analyst Mentor & Investment Specialist Partner for Mirae Asset Sekuritas (2022-2024).",
+                "Keynote Speaker at The 7th Capital Market Week UII Grand Seminar (2023).",
+                "Facilitated Technical Analysis Workshops for institutional and private clients."
+            ],
+            color: "teal"
+        },
+        kp: {
+            title: "Strategy Consulting Manager",
+            company: "PT. Karissindo Persada",
+            period: "Jan 2017 – Jan 2021",
+            desc: "Responsible for industrial tanker fleet efficiency and operational budget management (OpEx/CapEx).",
+            highlights: [
+                "Ensured 100% daily fuel supply quota fulfillment for industrial clients.",
+                "Managed operational cash flow of IDR 50M - 100M.",
+                "Developed VBA/Excel-based accounting software for reporting automation.",
+                "Implemented KPI systems for employee performance tracking and GCG compliance."
+            ],
+            color: "slate"
+        },
+        cbu: {
+            title: "Assistant Operational Manager",
+            company: "PT. Cakra Buanamas Utama (Jobber Pertamina)",
+            period: "Jan 2015 – Jan 2017",
+            desc: "Managed end-to-end fuel distribution operations in Berau with a focus on HSE and local community relations.",
+            highlights: [
+                "Ensured distribution volume of 10,000+ KL/month without supply shortages, zero accident & minimum working losses",
+                "Managed & supervised the initial Pertalite supply and distribution chain project in Berau Region, East Kalimantan.",
+                "Led rehabilitation & recalibration projects for 8,000 KL capacity of Fuel Storage Tank.",
+                "Resolved workforce conflicts, achieving zero operational downtime."
+            ],
+            color: "slate"
+        }
+    };
+
+    function showExp(id) {
+        const content = document.getElementById('exp-content');
+        const data = experiences[id];
+        
+        document.querySelectorAll('.exp-tab').forEach(t => {
+            t.classList.remove('tab-active', 'text-teal-600', 'text-slate-800');
+            t.classList.add('text-slate-400');
+        });
+        document.getElementById(`tab-${id}`).classList.add('tab-active');
+        document.getElementById(`tab-${id}`).classList.remove('text-slate-400');
+
+        content.style.opacity = 0;
+        setTimeout(() => {
+            content.innerHTML = `
+                <div class="animate-fade-in grid md:grid-cols-3 gap-8">
+                    <div class="md:col-span-1">
+                        <div class="text-xs font-bold text-teal-600 uppercase mb-2">${data.period}</div>
+                        <h3 class="text-2xl font-bold mb-2">${data.title}</h3>
+                        <p class="text-slate-800 font-semibold mb-4">${data.company}</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">${data.desc}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <h4 class="text-xs uppercase font-bold text-slate-400 mb-4">Key Achievements</h4>
+                        <div class="grid gap-4">
+                            ${data.highlights.map(h => `
+                                <div class="flex items-start space-x-3 text-sm p-4 rounded-xl bg-white border border-slate-50 shadow-sm">
+                                    <span class="text-teal-500 font-bold">✓</span>
+                                    <span>${h}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            content.style.opacity = 1;
+        }, 200);
+    }
+
+    function scrollToSection(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function initCharts() {
+        const ctx = document.getElementById('skillsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Logistics & Ops', 'Civil Projects', 'Financial Analysis', 'Supply Chain', 'HSE Compliance', 'Digital Systems'],
+                datasets: [{
+                    label: 'Proficiency Level',
+                    data: [95, 88, 92, 90, 85, 80],
+                    backgroundColor: [
+                        '#2D3748', '#319795', '#2D3748', '#319795', '#2D3748', '#319795'
+                    ],
+                    borderRadius: 8,
+                    barThickness: 24
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: '#1A202C',
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 12 },
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { display: false },
+                        ticks: { color: '#718096', font: { size: 10 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { 
+                            color: '#2D3748', 
+                            font: { weight: 'bold', size: 11 },
+                            callback: function(value) {
+                                let label = this.getLabelForValue(value);
+                                return label.length > 16 ? label.substr(0, 16) + '...' : label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    window.onload = () => {
+        initCharts();
+        showExp('smc');
+    };
+</script>
+</body>
+</html>
