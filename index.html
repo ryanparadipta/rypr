@@ -1,27 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ryan Paradipta | Professional Portfolio Dashboard</title>
+    <title>Ryan Paradipta | Operations, Strategy & Technical Analysis Portfolio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Configure Tailwind to use class-based dark mode
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+
+        // Immediately apply saved theme or system preference to prevent flash of unstyled content
+        try {
+            const savedTheme = localStorage.getItem('rypr-theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {
+            // Fallback gracefully if localStorage is restricted
+        }
+    </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
         :root {
             --color-bg: #FDFCF8;
-            --color-primary: #2D3748;
-            --color-secondary: #718096;
-            --color-accent: #319795;
-            --color-warm: #E2E8F0;
+            --color-primary: #1E293B;
+            --color-accent: #0D9488;
+        }
+
+        html.dark {
+            --color-bg: #0B1120;
+            --color-primary: #F1F5F9;
+            --color-accent: #2DD4BF;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--color-bg);
             color: var(--color-primary);
-            scroll-behavior: smooth;
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
         .chart-container {
@@ -36,20 +66,31 @@
 
         @media (min-width: 768px) {
             .chart-container {
-                height: 350px;
+                height: 340px;
             }
         }
 
+        /* Adaptive Glass Card for Light & Dark Modes */
         .glass-card {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        html.dark .glass-card {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(51, 65, 85, 0.75);
         }
 
         .glass-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        html.dark .glass-card:hover {
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+            border-color: rgba(45, 212, 191, 0.35);
         }
 
         .nav-link {
@@ -73,268 +114,517 @@
         }
 
         .tab-active {
-            border-bottom: 2px solid var(--color-accent);
-            color: var(--color-accent);
+            border-bottom: 2px solid #0D9488;
+            color: #0D9488;
+        }
+
+        html.dark .tab-active {
+            border-bottom: 2px solid #2DD4BF;
+            color: #2DD4BF;
         }
 
         .impact-value {
-            background: linear-gradient(135deg, #2D3748 0%, #4A5568 100%);
+            background: linear-gradient(135deg, #1E293B 0%, #0D9488 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+
+        html.dark .impact-value {
+            background: linear-gradient(135deg, #F8FAFC 0%, #2DD4BF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
     </style>
 </head>
-<body>
+<body class="antialiased selection:bg-teal-500 selection:text-white">
 
-<nav class="fixed w-full z-50 bg-white/90 border-b border-gray-100 py-4 px-6 md:px-12 flex justify-between items-center">
-    <div class="font-bold text-xl tracking-tight text-slate-800">RYAN PARADIPTA</div>
-    <div class="hidden md:flex space-x-8 text-sm font-medium">
-        <a onclick="scrollToSection('home')" class="nav-link">Summary</a>
-        <a onclick="scrollToSection('impact')" class="nav-link">Impact</a>
-        <a onclick="scrollToSection('experience')" class="nav-link">Experience</a>
-        <a onclick="scrollToSection('skills')" class="nav-link">Skills</a>
+<!-- STICKY NAVIGATION BAR -->
+<nav class="fixed top-0 left-0 w-full z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-3.5 flex justify-between items-center">
+        <!-- Brand Logo -->
+        <a href="#home" onclick="scrollToSection('home'); return false;" class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+            RYAN PARADIPTA
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden lg:flex items-center space-x-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <a onclick="scrollToSection('home')" class="nav-link hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Summary</a>
+            <a onclick="scrollToSection('impact')" class="nav-link hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Impact</a>
+            <a onclick="scrollToSection('experience')" class="nav-link hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Experience</a>
+            <a onclick="scrollToSection('freelance')" class="nav-link hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Freelance</a>
+            <a onclick="scrollToSection('skills')" class="nav-link hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Skills & Education</a>
+        </div>
+
+        <!-- Right Controls: Role Pill, Theme Toggle & Mobile Menu Button -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <span class="hidden sm:inline-block text-xs text-teal-700 dark:text-teal-300 bg-teal-50/80 dark:bg-teal-950/60 font-semibold border border-teal-200 dark:border-teal-800 px-3 py-1 rounded-full uppercase tracking-wider">
+                Operations & Strategy
+            </span>
+
+            <!-- Light / Dark Mode Toggle Button -->
+            <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500" title="Switch Light / Dark Theme">
+                <!-- Sun Icon (Shown in Dark Mode) -->
+                <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <!-- Moon Icon (Shown in Light Mode) -->
+                <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+
+            <!-- Mobile Hamburger Menu Button -->
+            <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
     </div>
-    <div class="text-xs text-teal-600 font-semibold border border-teal-200 px-3 py-1 rounded-full uppercase tracking-widest">Operations & Strategy Management</div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden px-6 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 space-y-2 text-sm font-medium">
+        <a onclick="scrollToSection('home'); toggleMobileMenu();" class="block py-2 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">Summary</a>
+        <a onclick="scrollToSection('impact'); toggleMobileMenu();" class="block py-2 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">Operational Impact</a>
+        <a onclick="scrollToSection('experience'); toggleMobileMenu();" class="block py-2 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">Professional Experience</a>
+        <a onclick="scrollToSection('freelance'); toggleMobileMenu();" class="block py-2 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">Freelance Projects</a>
+        <a onclick="scrollToSection('skills'); toggleMobileMenu();" class="block py-2 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">Skills, Languages & Education</a>
+    </div>
 </nav>
 
-<main class="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
-    
-    <section id="home" class="mb-20 animate-fade-in">
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">Driving Efficiency Through <span class="text-teal-600">Strategy & Data.</span></h1>
-                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
-                    Operations and strategy management professional with over 10 years of cross-functional experience in logistics, critical infrastructure, and capital markets. Focused on cost optimization, digital transformation, and robust corporate governance.
+<!-- MAIN CONTENT -->
+<main class="pt-28 pb-16 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
+
+    <!-- 1. HERO & SUMMARY SECTION -->
+    <section id="home" class="mb-24 animate-fade-in">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div class="lg:col-span-7">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/70 border border-teal-200/80 dark:border-teal-800/80 text-teal-700 dark:text-teal-300 text-xs font-semibold mb-5">
+                    <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                    Available for Strategic Management, Analysis & Global Remote Projects
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight tracking-tight text-slate-900 dark:text-white">
+                    Driving Efficiency Through <span class="text-teal-600 dark:text-teal-400">Strategy & Data.</span>
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
+                    Results-driven Operations and Strategy Management Professional with over 10 years of cross-functional experience in logistics operations, project management, HSE compliance, and business development. Proven track record in optimizing B2B operational efficiency, managing critical oil & gas infrastructure, and designing digital inventory systems—currently active as an independent Technical Analyst.
                 </p>
-                <div class="flex flex-wrap gap-4">
-                    <div class="flex items-center space-x-2 text-sm text-slate-500">
-                        <span class="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold">📍</span>
-                        <span>Yogyakarta, Indonesia</span>
+
+                <!-- Updated Contact Information Grid -->
+                <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+                    <div class="flex items-center space-x-3 p-3 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold shrink-0">📍</span>
+                        <span class="text-slate-700 dark:text-slate-200">Yogyakarta, Indonesia 55292</span>
                     </div>
-                    <div class="flex items-center space-x-2 text-sm text-slate-500">
-                        <span class="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold">✉</span>
-                        <span>ryan.paradipta@gmail.com</span>
-                    </div>
+                    <a href="mailto:ryan.paradipta@gmail.com" class="flex items-center space-x-3 p-3 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                        <span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold shrink-0">✉</span>
+                        <span class="text-slate-700 dark:text-slate-200 truncate">ryan.paradipta@gmail.com</span>
+                    </a>
+                    <a href="https://www.rypr.web.id" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                        <span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold shrink-0">🌐</span>
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">www.rypr.web.id</span>
+                    </a>
+                    <a href="https://linkedin.com/in/ryanparadipta" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                        <span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold shrink-0">🔗</span>
+                        <span class="text-slate-700 dark:text-slate-200 truncate">linkedin.com/in/ryanparadipta</span>
+                    </a>
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="text-3xl font-bold impact-value mb-1">10+</div>
-                    <div class="text-xs uppercase tracking-tighter text-slate-400">Years Experience</div>
+
+            <!-- Key Quantitative Highlights -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                <div class="glass-card p-6 sm:p-7 rounded-2xl text-center">
+                    <div class="text-3xl sm:text-4xl font-extrabold impact-value mb-1.5">10+</div>
+                    <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Years Experience</div>
                 </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="text-3xl font-bold impact-value mb-1">10M</div>
-                    <div class="text-xs uppercase tracking-tighter text-slate-400">Liters/Month Distribution</div>
+                <div class="glass-card p-6 sm:p-7 rounded-2xl text-center">
+                    <div class="text-3xl sm:text-4xl font-extrabold impact-value mb-1.5">10M</div>
+                    <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Liters/Mo Distribution</div>
                 </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="text-3xl font-bold impact-value mb-1">Zero</div>
-                    <div class="text-xs uppercase tracking-tighter text-slate-400">Workplace Accidents</div>
+                <div class="glass-card p-6 sm:p-7 rounded-2xl text-center">
+                    <div class="text-3xl sm:text-4xl font-extrabold impact-value mb-1.5">Zero</div>
+                    <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Workplace Accidents</div>
                 </div>
-                <div class="glass-card p-6 rounded-2xl text-center">
-                    <div class="text-3xl font-bold impact-value mb-1">100%</div>
-                    <div class="text-xs uppercase tracking-tighter text-slate-400">Quota Fulfillment</div>
+                <div class="glass-card p-6 sm:p-7 rounded-2xl text-center">
+                    <div class="text-3xl sm:text-4xl font-extrabold impact-value mb-1.5">100%</div>
+                    <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Quota Fulfillment</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="impact" class="mb-20">
+    <!-- 2. OPERATIONAL IMPACT ANALYSIS -->
+    <section id="impact" class="mb-24">
         <div class="text-center mb-12">
-            <h2 class="text-3xl font-bold mb-4">Operational Impact Analysis</h2>
-            <p class="text-slate-500 max-w-2xl mx-auto">
-                Visualizing the scale of operational responsibility and the digital systems developed to enhance reporting accuracy and organizational efficiency.
+            <h2 class="text-3xl font-bold mb-3 text-slate-900 dark:text-white">Operational Impact Analysis</h2>
+            <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                Visualizing the scale of operational responsibility, HSE excellence, and digital automation systems built to enhance reporting accuracy and corporate governance.
             </p>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-8 items-center">
-            <div class="glass-card p-8 rounded-3xl">
-                <h3 class="text-lg font-bold mb-6 flex items-center">
-                    <span class="mr-2">📊</span> Core Competency Distribution
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl">
+                <h3 class="text-lg font-bold mb-6 flex items-center text-slate-800 dark:text-slate-100">
+                    <span class="mr-2.5">📊</span> Core Competency Distribution
                 </h3>
                 <div class="chart-container">
                     <canvas id="skillsChart"></canvas>
                 </div>
             </div>
-            <div class="space-y-6">
-                <div class="p-6 border-l-4 border-teal-500 bg-white rounded-r-xl shadow-sm">
-                    <h4 class="font-bold text-slate-800 mb-2">Digitalization & Automation (VBA/AppSheet)</h4>
-                    <p class="text-sm text-slate-600">Built internal accounting software and inventory databases for improved CapEx efficiency and asset transparency.</p>
+
+            <div class="space-y-5">
+                <div class="p-6 border-l-4 border-teal-500 bg-white dark:bg-slate-800/80 rounded-r-2xl shadow-sm border border-l-0 border-slate-100 dark:border-slate-700/70 transition-colors">
+                    <h4 class="font-bold text-slate-800 dark:text-white mb-2">Digitalization & Full-Stack Automation (VBA / AppSheet)</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Built and deployed internal accounting software and spare-parts inventory databases using VBA & MS Excel to automate financial reporting, track Fixed/Current Assets, and streamline CapEx planning.
+                    </p>
                 </div>
-                <div class="p-6 border-l-4 border-slate-800 bg-white rounded-r-xl shadow-sm">
-                    <h4 class="font-bold text-slate-800 mb-2">Large Scale Supply Chain Management</h4>
-                    <p class="text-sm text-slate-600">Managed industrial fuel distribution in East Kalimantan with 10 million liters/month volume, ensuring zero supply chain failures.</p>
+                <div class="p-6 border-l-4 border-slate-700 dark:border-slate-400 bg-white dark:bg-slate-800/80 rounded-r-2xl shadow-sm border border-l-0 border-slate-100 dark:border-slate-700/70 transition-colors">
+                    <h4 class="font-bold text-slate-800 dark:text-white mb-2">Large-Scale Supply Chain & Civil Infrastructure</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Directed end-to-end fuel distribution in East Kalimantan exceeding 10,000 KL (10M liters) monthly with &lt;0.1% working losses, alongside 8,000 KL tank recalibration and 2x2,500 KL tank foundation projects.
+                    </p>
                 </div>
-                <div class="p-6 border-l-4 border-teal-200 bg-white rounded-r-xl shadow-sm">
-                    <h4 class="font-bold text-slate-800 mb-2">Financial Governance & Strategy</h4>
-                    <p class="text-sm text-slate-600">Oversaw operational budgets up to IDR 100M and executed strategic monthly investment allocations of IDR 100M - 200M.</p>
+                <div class="p-6 border-l-4 border-teal-400 dark:border-teal-600 bg-white dark:bg-slate-800/80 rounded-r-2xl shadow-sm border border-l-0 border-slate-100 dark:border-slate-700/70 transition-colors">
+                    <h4 class="font-bold text-slate-800 dark:text-white mb-2">Financial Governance & Strategic Investment</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Managed monthly operational budgets (OpEx) up to IDR 100M, executed routine monthly strategic investments of IDR 100M – 200M, and instituted KPI frameworks for Good Corporate Governance (GCG).
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="experience" class="mb-20">
-        <div class="mb-12">
-            <h2 class="text-3xl font-bold mb-4">Professional Record</h2>
-            <p class="text-slate-500">Select an entity to view responsibilities and key strategic projects.</p>
+    <!-- 3. PROFESSIONAL RECORD (INTERACTIVE TABS) -->
+    <section id="experience" class="mb-24">
+        <div class="mb-10">
+            <h2 class="text-3xl font-bold mb-3 text-slate-900 dark:text-white">Professional Record</h2>
+            <p class="text-slate-600 dark:text-slate-400">Select an organization below to explore leadership roles, metrics, and key strategic projects.</p>
         </div>
 
-        <div class="flex flex-wrap gap-4 mb-8 border-b border-slate-100">
-            <button onclick="showExp('smc')" id="tab-smc" class="exp-tab px-6 py-3 font-semibold text-sm transition-all tab-active">Sugih Maju Cemerlang</button>
-            <button onclick="showExp('kp')" id="tab-kp" class="exp-tab px-6 py-3 font-semibold text-sm transition-all text-slate-400">PT. Karissindo Persada</button>
-            <button onclick="showExp('cbu')" id="tab-cbu" class="exp-tab px-6 py-3 font-semibold text-sm transition-all text-slate-400">PT. Cakra Buanamas Utama</button>
+        <div class="flex flex-wrap gap-2 sm:gap-4 mb-8 border-b border-slate-200 dark:border-slate-800">
+            <button onclick="showExp('smc')" id="tab-smc" class="exp-tab px-5 py-3 font-semibold text-sm transition-all tab-active rounded-t-lg">
+                Sugih Maju Cemerlang
+            </button>
+            <button onclick="showExp('kp')" id="tab-kp" class="exp-tab px-5 py-3 font-semibold text-sm transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded-t-lg">
+                PT. Karissindo Persada
+            </button>
+            <button onclick="showExp('cbu')" id="tab-cbu" class="exp-tab px-5 py-3 font-semibold text-sm transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded-t-lg">
+                PT. Cakra Buanamas Utama
+            </button>
         </div>
 
-        <div id="exp-content" class="min-h-[400px]">
-            <!-- Dynamic Content Injected Here -->
+        <div id="exp-content" class="min-h-[360px] transition-opacity duration-200">
+            <!-- Dynamic Experience Content Injected Here -->
         </div>
     </section>
 
-    <section id="skills" class="mb-20">
-        <div class="grid md:grid-cols-3 gap-8">
-            <div class="glass-card p-8 rounded-3xl col-span-1 md:col-span-1">
-                <h3 class="text-xl font-bold mb-6">Tech Stack</h3>
-                <div class="flex flex-wrap gap-2">
-                    <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-lg text-xs font-bold uppercase">Microsoft VBA</span>
-                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">AppSheet</span>
-                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">TradingView</span>
-                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">Figma</span>
-                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">VS Code</span>
-                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">MS Office</span>
+    <!-- 4. FREELANCE & LINGUISTIC PROJECTS (NEW SECTION FROM UPDATED CV) -->
+    <section id="freelance" class="mb-24">
+        <div class="mb-10">
+            <div class="inline-block text-xs font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400 mb-2">Independent & Remote Track Record</div>
+            <h2 class="text-3xl font-bold mb-3 text-slate-900 dark:text-white">Freelance Projects</h2>
+            <p class="text-slate-600 dark:text-slate-400 max-w-2xl">
+                Proven precision in English-Indonesian linguistic quality assurance, corporate audio transcription, keyword-driven content creation, and structured academic data compilation.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Project 1 -->
+            <div class="glass-card p-6 sm:p-7 rounded-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
+                            Audio-to-Text Transcription
+                        </span>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">2021</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                        English Transcription – BMW Motorrad Conference Video
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Executed verbatim English audio-to-text transcription for an official BMW Motorrad corporate conference video, ensuring high linguistic accuracy and proper automotive industry terminology.
+                    </p>
                 </div>
-                <div class="mt-8">
-                    <h3 class="text-xl font-bold mb-4">Education</h3>
-                    <div class="text-sm">
-                        <p class="font-bold text-slate-800">Universitas Islam Indonesia</p>
-                        <p class="text-slate-500 italic">Bachelor of Economics - Management</p>
-                        <p class="text-teal-600 font-semibold mt-1">GPA: 3.26</p>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="glass-card p-6 sm:p-7 rounded-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
+                            MTPE & Localization QA
+                        </span>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">2021</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                        Indonesian Machine Translation Post-Editing (MTPE) & Proofreading
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Conducted linguistic quality assurance, proofreading, and editing of automated English-to-Indonesian machine translations, rectifying grammatical errors, misspellings, and non-standard abbreviations for natural readability.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Project 3 -->
+            <div class="glass-card p-6 sm:p-7 rounded-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            SEO Content Writing
+                        </span>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">2009</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                        Freelance Health & Remedies Content Writer
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Researched and authored 1–5 daily keyword-driven short articles for a health blog focusing on gout arthritis and natural remedies, consistently meeting tight daily turnaround deadlines and adapting to shifting client keyword briefs.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Project 4 -->
+            <div class="glass-card p-6 sm:p-7 rounded-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            Data Compilation & Digitization
+                        </span>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">2007</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                        Academic Research Data Transcription & Compilation (UGM)
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Digitized, transcribed, and standardized a dataset of approximately 500 traditional Indonesian culinary recipes into structured text formats as primary research data for an undergraduate thesis in the Department of Food and Agricultural Product Technology (TPHP), Universitas Gadjah Mada (UGM), Yogyakarta.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SKILLS, LANGUAGES & EDUCATION -->
+    <section id="skills" class="mb-12">
+        <div class="grid lg:grid-cols-12 gap-8">
+            <!-- Left Column: Tech Stack, Languages & Education -->
+            <div class="lg:col-span-5 glass-card p-7 sm:p-8 rounded-3xl flex flex-col justify-between space-y-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-slate-900 dark:text-white">Tech Stack & Tools</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 rounded-lg text-xs font-bold uppercase">Microsoft VBA</span>
+                        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold uppercase">MS Office Suite</span>
+                        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold uppercase">AppSheet</span>
+                        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold uppercase">TradingView</span>
+                        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold uppercase">VS Code</span>
+                        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold uppercase">Figma</span>
+                    </div>
+                </div>
+
+                <!-- Language Proficiency (Updated from CV) -->
+                <div class="pt-6 border-t border-slate-200/80 dark:border-slate-700/80">
+                    <h3 class="text-xl font-bold mb-4 text-slate-900 dark:text-white">Languages</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/70">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-800 dark:text-white">English</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/70 text-teal-800 dark:text-teal-300">Upper-Intermediate (B2)</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Professional Working Proficiency</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/70">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-slate-800 dark:text-white">Indonesian</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Native</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education (Updated from CV) -->
+                <div class="pt-6 border-t border-slate-200/80 dark:border-slate-700/80">
+                    <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white">Education</h3>
+                    <div class="text-sm space-y-1">
+                        <p class="font-bold text-slate-900 dark:text-white text-base">Universitas Islam Indonesia</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Yogyakarta, Indonesia • 2009 – 2014</p>
+                        <p class="text-slate-700 dark:text-slate-300 italic pt-1">
+                            Bachelor of Economics – Management International Program (Human Resources Concentration)
+                        </p>
+                        <p class="text-teal-600 dark:text-teal-400 font-bold pt-1">GPA: 3.26</p>
                     </div>
                 </div>
             </div>
-            <div class="md:col-span-2 glass-card p-8 rounded-3xl">
-                <h3 class="text-xl font-bold mb-6">Soft Skills & Leadership</h3>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <div class="flex justify-between mb-1 text-sm">
-                            <span class="font-medium">Problem Solving</span>
-                            <span>95%</span>
+
+            <!-- Right Column: Soft Skills, Leadership & Core Domain Expertise -->
+            <div class="lg:col-span-7 glass-card p-7 sm:p-8 rounded-3xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white">Leadership & Core Domain Expertise</h3>
+                    <div class="grid sm:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <div class="flex justify-between mb-1.5 text-sm">
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">Complex Problem Solving</span>
+                                <span class="font-bold text-teal-600 dark:text-teal-400">95%</span>
+                            </div>
+                            <div class="w-full bg-slate-200/80 dark:bg-slate-700 h-2.5 rounded-full mb-5">
+                                <div class="bg-teal-600 dark:bg-teal-400 h-2.5 rounded-full" style="width: 95%"></div>
+                            </div>
+
+                            <div class="flex justify-between mb-1.5 text-sm">
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">Team Leadership & Mentoring</span>
+                                <span class="font-bold text-teal-600 dark:text-teal-400">90%</span>
+                            </div>
+                            <div class="w-full bg-slate-200/80 dark:bg-slate-700 h-2.5 rounded-full">
+                                <div class="bg-teal-600 dark:bg-teal-400 h-2.5 rounded-full" style="width: 90%"></div>
+                            </div>
                         </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
-                            <div class="bg-teal-500 h-2 rounded-full" style="width: 95%"></div>
-                        </div>
-                        <div class="flex justify-between mb-1 text-sm">
-                            <span class="font-medium">Team Leadership</span>
-                            <span>90%</span>
-                        </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
-                            <div class="bg-teal-500 h-2 rounded-full" style="width: 90%"></div>
+
+                        <div>
+                            <div class="flex justify-between mb-1.5 text-sm">
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">B2B Negotiation</span>
+                                <span class="font-bold text-slate-700 dark:text-slate-300">88%</span>
+                            </div>
+                            <div class="w-full bg-slate-200/80 dark:bg-slate-700 h-2.5 rounded-full mb-5">
+                                <div class="bg-slate-700 dark:bg-slate-300 h-2.5 rounded-full" style="width: 88%"></div>
+                            </div>
+
+                            <div class="flex justify-between mb-1.5 text-sm">
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">Cross-Functional Communication</span>
+                                <span class="font-bold text-slate-700 dark:text-slate-300">92%</span>
+                            </div>
+                            <div class="w-full bg-slate-200/80 dark:bg-slate-700 h-2.5 rounded-full">
+                                <div class="bg-slate-700 dark:bg-slate-300 h-2.5 rounded-full" style="width: 92%"></div>
+                            </div>
                         </div>
                     </div>
-                    <div>
-                        <div class="flex justify-between mb-1 text-sm">
-                            <span class="font-medium">B2B Negotiation</span>
-                            <span>85%</span>
-                        </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
-                            <div class="bg-slate-700 h-2 rounded-full" style="width: 85%"></div>
-                        </div>
-                        <div class="flex justify-between mb-1 text-sm">
-                            <span class="font-medium">Cultural Intelligence</span>
-                            <span>92%</span>
-                        </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full mb-4">
-                            <div class="bg-slate-700 h-2 rounded-full" style="width: 92%"></div>
+
+                    <!-- Hard Skills Badges -->
+                    <div class="mb-6">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400 mb-3">Functional & Technical Competencies</h4>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Operations & Logistics Management</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Civil & Mechanical Project Management</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">HSE Implementation</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Supply Chain Management</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Financial & Investment Analysis</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Business Development</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Stock Market Technical Analysis</span>
                         </div>
                     </div>
                 </div>
-                <p class="mt-6 text-sm text-slate-500 leading-relaxed italic">
-                    "Possesses a unique ability to bridge corporate policy with local workforce aspirations through a culturally nuanced approach that effectively prevents operational downtime."
-                </p>
+
+                <div class="p-4 rounded-2xl bg-teal-50/70 dark:bg-slate-800/90 border border-teal-100 dark:border-slate-700">
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic">
+                        "Dedicated to driving organizational growth through Good Corporate Governance (GCG), cost efficiency, and culturally nuanced leadership that bridges corporate policies with workforce empowerment."
+                    </p>
+                </div>
             </div>
         </div>
     </section>
 
 </main>
 
-<footer class="bg-slate-900 text-white py-12 px-6 text-center">
-    <p class="text-slate-400 text-sm mb-4 uppercase tracking-widest">Connect & Network</p>
-    <div class="flex justify-center space-x-6 mb-8">
-        <a href="https://linkedin.com/in/ryanparadipta" target="_blank" class="hover:text-teal-400 transition-colors underline">LinkedIn</a>
-        <a href="mailto:ryan.paradipta@gmail.com" class="hover:text-teal-400 transition-colors underline">Email</a>
+<!-- FOOTER -->
+<footer class="bg-slate-900 dark:bg-slate-950 text-white py-12 px-6 text-center border-t border-slate-800 transition-colors">
+    <p class="text-slate-400 text-xs mb-4 uppercase tracking-widest font-semibold">Connect & Network</p>
+    <div class="flex flex-wrap justify-center gap-6 mb-6 text-sm font-medium">
+        <a href="https://www.rypr.web.id" target="_blank" rel="noopener noreferrer" class="hover:text-teal-400 transition-colors underline underline-offset-4">www.rypr.web.id</a>
+        <a href="https://linkedin.com/in/ryanparadipta" target="_blank" rel="noopener noreferrer" class="hover:text-teal-400 transition-colors underline underline-offset-4">LinkedIn</a>
+        <a href="mailto:ryan.paradipta@gmail.com" class="hover:text-teal-400 transition-colors underline underline-offset-4">ryan.paradipta@gmail.com</a>
+        <a href="tel:+6285287955587" class="hover:text-teal-400 transition-colors underline underline-offset-4">+62 852 8795 5587</a>
     </div>
-    <p class="text-xs text-slate-500">© 2024 Ryan Paradipta. Digital Portfolio SPA. All Rights Reserved.</p>
+    <p class="text-xs text-slate-500">© 2026 Ryan Paradipta. Yogyakarta, Indonesia. All Rights Reserved.</p>
 </footer>
 
 <script>
+    let skillsChartInstance = null;
+
+    // Updated Experience Data synced with latest CV draft
     const experiences = {
         smc: {
             title: "Founder & Technical Analyst",
             company: "Sugih Maju Cemerlang",
+            location: "Yogyakarta, Indonesia",
             period: "Apr 2021 – Present",
-            desc: "Founded a financial education platform for capital market analysis, specializing in strategic partnerships with top-tier Indonesian securities.",
+            promotionNote: "",
+            desc: "Founded and manage a financial education platform delivering online and offline mentoring/coaching on capital market Technical Analysis and market data visualization.",
             highlights: [
-                "Technical Analyst Mentor for KB Valbury Sekuritas (2024-Present).",
-                "Technical Analyst Mentor & Investment Specialist Partner for Mirae Asset Sekuritas (2022-2024).",
-                "Keynote Speaker at The 7th Capital Market Week UII Grand Seminar (2023).",
-                "Facilitated Technical Analysis Workshops for institutional and private clients."
-            ],
-            color: "teal"
+                "Strategic Partnership – KB Valbury Sekuritas (Jogja & Bandung): Technical Analyst & Contract Influencer Program (2024 – Present).",
+                "Strategic Partnership – Mirae Asset Sekuritas (Jogja): Technical Analyst & Investment Specialist Partner (2022 – 2024).",
+                "Academic Keynote Speaker: The 7th Capital Market Week Grand Seminar at Universitas Islam Indonesia (2023) on 'Taking Opportunity in the Middle Crisis Through Capital Education to Grow Our Equity'.",
+                "Institutional Speaker & Facilitator: Led live trading sessions, market outlooks, and technical analysis workshops for corporate clients of Mirae Asset Sekuritas and KB Valbury Sekuritas (2022–2024)."
+            ]
         },
         kp: {
-            title: "Strategy Consulting Manager",
+            title: "Manager (Strategy Consulting Manager)",
             company: "PT. Karissindo Persada",
+            location: "Berau, East Kalimantan",
             period: "Jan 2017 – Jan 2021",
-            desc: "Responsible for industrial tanker fleet efficiency and operational budget management (OpEx/CapEx).",
+            promotionNote: "Promoted from Operation and Finance Head",
+            desc: "Directed industrial fuel supply fulfillment, tanker fleet logistics, corporate investment strategies, and internal software automation.",
             highlights: [
-                "Ensured 100% daily fuel supply quota fulfillment for industrial clients.",
-                "Managed operational cash flow of IDR 50M - 100M.",
-                "Developed VBA/Excel-based accounting software for reporting automation.",
-                "Implemented KPI systems for employee performance tracking and GCG compliance."
-            ],
-            color: "slate"
+                "Ensured 100% daily and monthly fulfillment of industrial fuel supply quotas while optimizing Industrial Tanker Truck scheduling and preventive maintenance.",
+                "Formulated OpEx budgets, managed IDR 50M – 100M office operational funds, and executed routine monthly strategic investments of IDR 100M – 200M.",
+                "Designed and implemented Key Performance Indicators (KPIs) to drive Good Corporate Governance (GCG) and employee performance tracking.",
+                "Full-Stack Developer: Built internal accounting software and a spare-parts/equipment inventory database using VBA & MS Excel to automate financial reporting and CapEx planning."
+            ]
         },
         cbu: {
             title: "Assistant Operational Manager",
-            company: "PT. Cakra Buanamas Utama (Jobber Pertamina)",
+            company: "PT. Cakra Buanamas Utama (Jobber Pertamina Berau)",
+            location: "Berau, East Kalimantan, Indonesia",
             period: "Jan 2015 – Jan 2017",
-            desc: "Managed end-to-end fuel distribution operations in Berau with a focus on HSE and local community relations.",
+            promotionNote: "Promoted from Marine Officer",
+            desc: "Directed end-to-end subsidized and industrial fuel distribution, HSE compliance, facility maintenance, and strategic civil/mechanical infrastructure projects.",
             highlights: [
-                "Ensured distribution volume of 10,000+ KL/month without supply shortages, zero accident & minimum working losses",
-                "Managed & supervised the initial Pertalite supply and distribution chain project in Berau Region, East Kalimantan.",
-                "Led rehabilitation & recalibration projects for 8,000 KL capacity of Fuel Storage Tank.",
-                "Resolved workforce conflicts, achieving zero operational downtime."
-            ],
-            color: "slate"
+                "Supply Chain & Volume: Prevented fuel shortages with a monthly distribution volume of at least 10,000 KL (10,000,000 Liters) while maintaining working losses well below 0.1%.",
+                "Financial & HSE Authority: Held full approval authority over a monthly operational budget of IDR 10M – 100M and maintained a strict 'Zero Accident' record.",
+                "HR & Conflict Resolution: Achieved zero operational downtime by using a culturally aligned leadership approach to bridge corporate HQ policies with local workforce rights.",
+                "Project Manager: Led 8,000 KL storage tank repainting & recalibration, 2x2,500 KL tank foundations (5,000 KL total), Gate Keeper Bridge construction, and inaugural Pertalite & FAME piping projects."
+            ]
         }
     };
 
     function showExp(id) {
         const content = document.getElementById('exp-content');
         const data = experiences[id];
-        
+
         document.querySelectorAll('.exp-tab').forEach(t => {
-            t.classList.remove('tab-active', 'text-teal-600', 'text-slate-800');
-            t.classList.add('text-slate-400');
+            t.classList.remove('tab-active');
+            t.classList.add('text-slate-500', 'dark:text-slate-400');
         });
-        document.getElementById(`tab-${id}`).classList.add('tab-active');
-        document.getElementById(`tab-${id}`).classList.remove('text-slate-400');
+        const activeTab = document.getElementById(`tab-${id}`);
+        activeTab.classList.add('tab-active');
+        activeTab.classList.remove('text-slate-500', 'dark:text-slate-400');
 
         content.style.opacity = 0;
         setTimeout(() => {
             content.innerHTML = `
-                <div class="animate-fade-in grid md:grid-cols-3 gap-8">
-                    <div class="md:col-span-1">
-                        <div class="text-xs font-bold text-teal-600 uppercase mb-2">${data.period}</div>
-                        <h3 class="text-2xl font-bold mb-2">${data.title}</h3>
-                        <p class="text-slate-800 font-semibold mb-4">${data.company}</p>
-                        <p class="text-sm text-slate-600 leading-relaxed">${data.desc}</p>
+                <div class="animate-fade-in grid lg:grid-cols-12 gap-8 items-start">
+                    <div class="lg:col-span-4 glass-card p-6 rounded-2xl">
+                        <div class="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2">${data.period}</div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-1">${data.title}</h3>
+                        ${data.promotionNote ? `<p class="text-xs italic text-teal-700 dark:text-teal-300 mb-2">(${data.promotionNote})</p>` : ''}
+                        <p class="text-slate-800 dark:text-slate-200 font-semibold">${data.company}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">${data.location}</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-3 border-t border-slate-200/70 dark:border-slate-700/70">${data.desc}</p>
                     </div>
-                    <div class="md:col-span-2">
-                        <h4 class="text-xs uppercase font-bold text-slate-400 mb-4">Key Achievements</h4>
-                        <div class="grid gap-4">
+                    <div class="lg:col-span-8">
+                        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-400 dark:text-slate-400 mb-4">Key Responsibilities & Strategic Achievements</h4>
+                        <div class="grid gap-3.5">
                             ${data.highlights.map(h => `
-                                <div class="flex items-start space-x-3 text-sm p-4 rounded-xl bg-white border border-slate-50 shadow-sm">
-                                    <span class="text-teal-500 font-bold">✓</span>
-                                    <span>${h}</span>
+                                <div class="flex items-start space-x-3.5 text-sm p-4 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 shadow-sm">
+                                    <span class="text-teal-600 dark:text-teal-400 font-bold mt-0.5">✓</span>
+                                    <span class="text-slate-700 dark:text-slate-200 leading-relaxed">${h}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -342,27 +632,60 @@
                 </div>
             `;
             content.style.opacity = 1;
-        }, 200);
+        }, 180);
     }
 
     function scrollToSection(id) {
-        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        const el = document.getElementById(id);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+    }
+
+    // Toggle between Light and Dark Mode and refresh Chart colors
+    function toggleTheme() {
+        const htmlEl = document.documentElement;
+        const isDark = htmlEl.classList.toggle('dark');
+        try {
+            localStorage.setItem('rypr-theme', isDark ? 'dark' : 'light');
+        } catch (e) {
+            // Ignore storage errors in sandboxed iframes
+        }
+        initCharts();
     }
 
     function initCharts() {
-        const ctx = document.getElementById('skillsChart').getContext('2d');
-        new Chart(ctx, {
+        const canvas = document.getElementById('skillsChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const isDark = document.documentElement.classList.contains('dark');
+
+        if (skillsChartInstance) {
+            skillsChartInstance.destroy();
+        }
+
+        const primaryBarColor = isDark ? '#94A3B8' : '#1E293B';
+        const accentBarColor = isDark ? '#2DD4BF' : '#0D9488';
+        const yTickColor = isDark ? '#E2E8F0' : '#1E293B';
+        const xTickColor = isDark ? '#94A3B8' : '#64748B';
+
+        skillsChartInstance = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Logistics & Ops', 'Civil Projects', 'Financial Analysis', 'Supply Chain', 'HSE Compliance', 'Digital Systems'],
+                labels: ['Logistics & Ops', 'Financial Analysis', 'Supply Chain', 'Civil Projects', 'HSE Compliance', 'Digital Systems'],
                 datasets: [{
-                    label: 'Proficiency Level',
-                    data: [95, 88, 92, 90, 85, 80],
+                    label: 'Proficiency Index',
+                    data: [96, 94, 92, 88, 90, 85],
                     backgroundColor: [
-                        '#2D3748', '#319795', '#2D3748', '#319795', '#2D3748', '#319795'
+                        primaryBarColor, accentBarColor, primaryBarColor, accentBarColor, primaryBarColor, accentBarColor
                     ],
                     borderRadius: 8,
-                    barThickness: 24
+                    barThickness: 22
                 }]
             },
             options: {
@@ -372,8 +695,12 @@
                     legend: { display: false },
                     tooltip: {
                         enabled: true,
-                        backgroundColor: '#1A202C',
-                        titleFont: { size: 14 },
+                        backgroundColor: isDark ? '#0F172A' : '#1E293B',
+                        titleColor: '#F8FAFC',
+                        bodyColor: '#E2E8F0',
+                        borderColor: isDark ? '#334155' : 'transparent',
+                        borderWidth: isDark ? 1 : 0,
+                        titleFont: { size: 13, weight: 'bold' },
                         bodyFont: { size: 12 },
                         padding: 12
                     }
@@ -382,18 +709,17 @@
                     x: {
                         beginAtZero: true,
                         max: 100,
-                        grid: { display: false },
-                        ticks: { color: '#718096', font: { size: 10 } }
+                        grid: {
+                            color: isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(226, 232, 240, 0.6)',
+                            drawBorder: false
+                        },
+                        ticks: { color: xTickColor, font: { size: 11 } }
                     },
                     y: {
                         grid: { display: false },
-                        ticks: { 
-                            color: '#2D3748', 
-                            font: { weight: 'bold', size: 11 },
-                            callback: function(value) {
-                                let label = this.getLabelForValue(value);
-                                return label.length > 16 ? label.substr(0, 16) + '...' : label;
-                            }
+                        ticks: {
+                            color: yTickColor,
+                            font: { weight: '600', size: 12 }
                         }
                     }
                 }
@@ -401,7 +727,7 @@
         });
     }
 
-    window.onload = () => {
+    window.onload = function () {
         initCharts();
         showExp('smc');
     };
