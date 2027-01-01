@@ -9,6 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js r128 CDN untuk efek latar Starfield realistis di Hero -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         // Configure Tailwind safely to use class-based dark mode
         try {
@@ -43,6 +45,101 @@
             }
         })();
     </script>
+    <style>
+        /* Animasi orb ambient CSS halus pada latar Hero */
+        @keyframes soft-float {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(16px, -18px, 0) scale(1.06); }
+        }
+        @keyframes soft-float-reverse {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(-18px, 14px, 0) scale(0.95); }
+        }
+        .ambient-orb-1 {
+            animation: soft-float 12s ease-in-out infinite;
+        }
+        .ambient-orb-2 {
+            animation: soft-float-reverse 15s ease-in-out infinite;
+        }
+
+        /* Animasi masuk halus (reveal) elemen Hero tanpa risiko elemen tersembunyi */
+        @keyframes hero-fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hero-reveal {
+            animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .hero-delay-1 { animation-delay: 0.06s; }
+        .hero-delay-2 { animation-delay: 0.14s; }
+        .hero-delay-3 { animation-delay: 0.22s; }
+
+        /* Efek spotlight mengikuti kursor pada kartu Executive Snapshot */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                320px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(13, 148, 136, 0.14),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .dark .spotlight-card::before {
+            background: radial-gradient(
+                340px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(45, 212, 191, 0.18),
+                transparent 65%
+            );
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Latar Hero: lembut di Light Mode & langit deep space menyatu mulus ke slate-950 di Dark Mode */
+        .hero-space-bg {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+        }
+        .dark .hero-space-bg {
+            background: radial-gradient(ellipse at 50% 0%, #0d1b30 0%, #050a16 55%, #020617 100%);
+        }
+
+        /* Kanvas Three.js responsif penuh mengikuti kontainer Hero */
+        #three-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Hormati preferensi reduced motion pengguna */
+        @media (prefers-reduced-motion: reduce) {
+            .ambient-orb-1,
+            .ambient-orb-2,
+            .hero-reveal {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-teal-600 selection:text-white">
 
@@ -108,38 +205,49 @@
     </nav>
 
     <!-- HERO / EXECUTIVE OVERVIEW -->
-    <header id="overview" class="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-white via-slate-50 to-slate-100/70 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+    <header id="overview" class="hero-space-bg relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-500">
+        <!-- Layer 1: Latar Ambient Floating CSS Gradient Orbs (Pure CSS) -->
+        <div id="css-bg-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-0 opacity-70">
+            <div class="ambient-orb-1 absolute -top-24 -left-16 w-80 h-80 sm:w-[26rem] sm:h-[26rem] rounded-full bg-teal-400/20 dark:bg-teal-500/12 blur-3xl"></div>
+            <div class="ambient-orb-2 absolute bottom-0 -right-12 w-72 h-72 sm:w-[24rem] sm:h-[24rem] rounded-full bg-emerald-400/20 dark:bg-sky-500/12 blur-3xl"></div>
+        </div>
+
+        <!-- Layer 2: Kanvas WebGL Three.js Starfield Realistis (GLSL Bulat + Debu Kosmik + Meteor) -->
+        <div id="three-container" class="pointer-events-none absolute inset-0 z-0">
+            <canvas id="three-canvas"></canvas>
+        </div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <!-- Left Column -->
                 <div class="lg:col-span-7 space-y-6">
-                    <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/70 text-teal-700 dark:text-teal-300 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                    <div class="hero-reveal inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50/90 dark:bg-teal-950/65 backdrop-blur-sm border border-teal-200/80 dark:border-teal-800/70 text-teal-700 dark:text-teal-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-teal-500 dark:bg-teal-400 animate-pulse"></span>
                         <span>Yogyakarta, Indonesia</span>
                         <span class="text-teal-400">•</span>
                         <span>10+ Years Cross-Functional Leadership</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    <h1 class="hero-reveal hero-delay-1 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight drop-shadow-sm">
                         Operations &amp; Strategy Manager,
-                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-teal-400 dark:to-emerald-300 mt-1">
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-teal-300 dark:to-emerald-300 mt-1">
                             Technical Analyst &amp; System Builder
                         </span>
                     </h1>
 
-                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                    <p class="hero-reveal hero-delay-2 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
                         Results-driven leader with over a decade of experience across industrial fuel supply chains, civil &amp; mechanical infrastructure projects, HSE compliance, and corporate capital allocation. Currently leading independent capital market education and architecting AI-assisted trading logic systems.
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <div class="hero-reveal hero-delay-3 flex flex-wrap items-center gap-3 pt-1">
                         <a href="#contact" class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-md shadow-teal-600/20 transition-all">
                             Get in Touch
                         </a>
-                        <a href="#experience" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all">
+                        <a href="#experience" class="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800/80 backdrop-blur-md hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all">
                             Explore Track Record
                         </a>
                         <a href="https://www.linkedin.com/in/ryanparadipta" target="_blank" rel="noopener noreferrer"
-                           class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors inline-flex items-center gap-2">
+                           class="px-4 py-3 rounded-xl bg-slate-100/90 dark:bg-slate-800/70 backdrop-blur-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors inline-flex items-center gap-2">
                             <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                             </svg>
@@ -148,34 +256,42 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Key Executive Highlights Card -->
+                <!-- Right Column: Key Executive Highlights Card (with Spotlight & Count-Up) -->
                 <div class="lg:col-span-5">
-                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-5">
-                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div class="hero-reveal hero-delay-2 spotlight-card rounded-2xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/70 p-6 shadow-xl shadow-slate-200/40 dark:shadow-black/40 space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-4">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Executive Snapshot</p>
                                 <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Core Leadership Pillars</h2>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                                 GCG &amp; Zero Accident
                             </span>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3.5">
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white">10,000+ KL</p>
+                            <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white">
+                                    <span class="kpi-counter" data-target="10000" data-prefix="" data-suffix="+ KL" data-decimals="0">10,000+ KL</span>
+                                </p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Monthly Fuel Distribution Volume Managed</p>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                                <p class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">&lt; 0.1%</p>
+                            <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                                <p class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">
+                                    <span class="kpi-counter" data-target="0.1" data-prefix="< " data-suffix="%" data-decimals="1">&lt; 0.1%</span>
+                                </p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Operational Working Losses Maintained</p>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white">IDR 200M</p>
+                            <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white">
+                                    <span class="kpi-counter" data-target="200" data-prefix="IDR " data-suffix="M" data-decimals="0">IDR 200M</span>
+                                </p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Monthly Strategic Investment Allocation</p>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                                <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</p>
+                            <div class="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+                                <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                                    <span class="kpi-counter" data-target="100" data-prefix="" data-suffix="%" data-decimals="0">100%</span>
+                                </p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">B2B Industrial Quota Fulfillment</p>
                             </div>
                         </div>
@@ -928,6 +1044,7 @@
                 localStorage.setItem('rypr-theme', isNowDark ? 'dark' : 'light');
             } catch (e) {}
             initCharts();
+            applyThemeToStarfield();
         });
 
         // Mobile menu toggle handler
@@ -942,12 +1059,561 @@
             });
         });
 
+        // =========================================================================
+        // OPSI 7: MINIMAL PARALLAX STARFIELD DRIFT (THREE.JS GLSL) & MICRO-JS
+        // =========================================================================
+        let sfScene = null;
+        let sfCamera = null;
+        let sfRenderer = null;
+        let sfClock = null;
+        let isWebGLReady = false;
+        let hasHeroEffectsInit = false;
+
+        let starGroup = null;
+        let starPoints = null;
+        let starMaterial = null;
+        let dustPoints = null;
+        let dustMaterial = null;
+        let meteorMesh = null;
+        let meteorMaterial = null;
+        let starDriftSpeeds = [];
+
+        let pointerX = 0;
+        let pointerY = 0;
+        let parallaxX = 0;
+        let parallaxY = 0;
+        let lastElapsed = 0;
+
+        const meteorState = {
+            active: false,
+            x: 0,
+            y: 0,
+            z: -7,
+            vx: -9.5,
+            vy: -3.5,
+            life: 0,
+            maxLife: 1.25,
+            cooldown: 1.8
+        };
+
+        // Tekstur prosedural lembut untuk debu kosmik (tanpa URL eksternal)
+        function createSoftGlowTexture() {
+            const size = 128;
+            const cvs = document.createElement('canvas');
+            cvs.width = size;
+            cvs.height = size;
+            const ctx = cvs.getContext('2d');
+            if (!ctx) return null;
+
+            const half = size / 2;
+            const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+            grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.92)');
+            grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.34)');
+            grad.addColorStop(0.62, 'rgba(255, 255, 255, 0.08)');
+            grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        // Tekstur prosedural ekor meteor gradien halus
+        function createMeteorStreakTexture() {
+            const w = 256;
+            const h = 32;
+            const cvs = document.createElement('canvas');
+            cvs.width = w;
+            cvs.height = h;
+            const ctx = cvs.getContext('2d');
+            if (!ctx) return null;
+
+            const outerGrad = ctx.createLinearGradient(8, 0, 232, 0);
+            outerGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.0)');
+            outerGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)');
+            outerGrad.addColorStop(0.92, 'rgba(255, 255, 255, 0.45)');
+            outerGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+            ctx.fillStyle = outerGrad;
+            ctx.beginPath();
+            ctx.moveTo(8, h / 2);
+            ctx.lineTo(232, h / 2 - 5);
+            ctx.lineTo(240, h / 2);
+            ctx.lineTo(232, h / 2 + 5);
+            ctx.closePath();
+            ctx.fill();
+
+            const coreGrad = ctx.createLinearGradient(36, 0, 232, 0);
+            coreGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.0)');
+            coreGrad.addColorStop(0.65, 'rgba(255, 255, 255, 0.55)');
+            coreGrad.addColorStop(0.98, 'rgba(255, 255, 255, 1.0)');
+            coreGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+            ctx.fillStyle = coreGrad;
+            ctx.beginPath();
+            ctx.moveTo(36, h / 2);
+            ctx.lineTo(230, h / 2 - 1.7);
+            ctx.lineTo(236, h / 2);
+            ctx.lineTo(230, h / 2 + 1.7);
+            ctx.closePath();
+            ctx.fill();
+
+            const headGrad = ctx.createRadialGradient(230, h / 2, 0, 230, h / 2, 13);
+            headGrad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+            headGrad.addColorStop(0.32, 'rgba(255, 255, 255, 0.55)');
+            headGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.arc(230, h / 2, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        // Inisialisasi scene Three.js Starfield realistis pada bagian Hero
+        function initStarfieldScene() {
+            const container = document.getElementById('three-container');
+            const canvas = document.getElementById('three-canvas');
+            if (!container || !canvas || typeof THREE === 'undefined') {
+                return;
+            }
+
+            try {
+                const width = Math.max(container.clientWidth || window.innerWidth, 320);
+                const height = Math.max(container.clientHeight || 520, 320);
+
+                sfScene = new THREE.Scene();
+                sfCamera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+                sfCamera.position.z = 12;
+
+                sfRenderer = new THREE.WebGLRenderer({
+                    canvas: canvas,
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+                sfRenderer.setPixelRatio(pixelRatio);
+                sfRenderer.setSize(width, height, false);
+
+                sfClock = new THREE.Clock();
+                starGroup = new THREE.Group();
+
+                // 560 bintang bulat dalam 3 lapisan kedalaman (far, mid, hero bright)
+                const farCount = 380;
+                const midCount = 152;
+                const heroCount = 28;
+                const totalCount = farCount + midCount + heroCount;
+
+                const positions = new Float32Array(totalCount * 3);
+                const activeColors = new Float32Array(totalCount * 3);
+                const darkColors = new Float32Array(totalCount * 3);
+                const lightColors = new Float32Array(totalCount * 3);
+                const sizes = new Float32Array(totalCount);
+                const phases = new Float32Array(totalCount);
+                const speeds = new Float32Array(totalCount);
+                const kinds = new Float32Array(totalCount);
+                starDriftSpeeds = [];
+
+                const darkPalette = [
+                    new THREE.Color('#ffffff'),
+                    new THREE.Color('#ffffff'),
+                    new THREE.Color('#dbeafe'),
+                    new THREE.Color('#bae6fd'),
+                    new THREE.Color('#99f6e4'),
+                    new THREE.Color('#ffe5b8')
+                ];
+                const lightPalette = [
+                    new THREE.Color('#0f766e'),
+                    new THREE.Color('#0d9488'),
+                    new THREE.Color('#0284c7'),
+                    new THREE.Color('#334155'),
+                    new THREE.Color('#475569')
+                ];
+
+                for (let i = 0; i < totalCount; i++) {
+                    const isFar = i < farCount;
+                    const isHero = i >= farCount + midCount;
+
+                    const x = (Math.random() - 0.5) * 56;
+                    const y = (Math.random() - 0.5) * 30;
+                    let z, size, kind, drift;
+
+                    if (isFar) {
+                        z = -16 + Math.random() * 8;
+                        size = 2.8 + Math.pow(Math.random(), 2.2) * 2.4;
+                        kind = 0.0;
+                        drift = 0.045 + Math.random() * 0.05;
+                    } else if (isHero) {
+                        z = -6 + Math.random() * 7.2;
+                        size = 15.5 + Math.random() * 12.5;
+                        kind = 2.0;
+                        drift = 0.14 + Math.random() * 0.11;
+                    } else {
+                        z = -10 + Math.random() * 8;
+                        size = 5.2 + Math.pow(Math.random(), 1.8) * 5.2;
+                        kind = 1.0;
+                        drift = 0.08 + Math.random() * 0.08;
+                    }
+
+                    positions[i * 3] = x;
+                    positions[i * 3 + 1] = y;
+                    positions[i * 3 + 2] = z;
+
+                    const dCol = darkPalette[Math.floor(Math.random() * darkPalette.length)];
+                    const lCol = lightPalette[Math.floor(Math.random() * lightPalette.length)];
+                    darkColors[i * 3] = dCol.r;
+                    darkColors[i * 3 + 1] = dCol.g;
+                    darkColors[i * 3 + 2] = dCol.b;
+
+                    lightColors[i * 3] = lCol.r;
+                    lightColors[i * 3 + 1] = lCol.g;
+                    lightColors[i * 3 + 2] = lCol.b;
+
+                    sizes[i] = size;
+                    phases[i] = Math.random() * Math.PI * 2;
+                    speeds[i] = 0.45 + Math.random() * 1.15;
+                    kinds[i] = kind;
+                    starDriftSpeeds.push(drift);
+                }
+
+                const starGeo = new THREE.BufferGeometry();
+                starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeo.setAttribute('aColor', new THREE.BufferAttribute(activeColors, 3));
+                starGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+                starGeo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+                starGeo.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
+                starGeo.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
+
+                starMaterial = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uPixelRatio: { value: pixelRatio },
+                        uHeight: { value: height },
+                        uBrightness: { value: 1.0 },
+                        uIsDark: { value: 1.0 }
+                    },
+                    vertexShader: [
+                        'attribute float aSize;',
+                        'attribute float aPhase;',
+                        'attribute float aSpeed;',
+                        'attribute float aKind;',
+                        'attribute vec3 aColor;',
+                        'uniform float uTime;',
+                        'uniform float uPixelRatio;',
+                        'uniform float uHeight;',
+                        'varying vec3 vColor;',
+                        'varying float vAlpha;',
+                        'varying float vKind;',
+                        'void main() {',
+                        '    vColor = aColor;',
+                        '    vKind = aKind;',
+                        '    float twinkle = 0.72 + 0.28 * sin(uTime * aSpeed + aPhase);',
+                        '    float shimmer = 0.90 + 0.10 * sin(uTime * (aSpeed * 2.1) + aPhase * 1.7);',
+                        '    vAlpha = twinkle * shimmer;',
+                        '    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+                        '    float dist = max(-mvPosition.z, 1.0);',
+                        '    float sizeScale = clamp(uHeight / 520.0, 0.75, 1.35);',
+                        '    float heroPulse = mix(1.0, 0.93 + 0.14 * twinkle, step(1.5, aKind));',
+                        '    gl_PointSize = clamp(aSize * heroPulse * sizeScale * uPixelRatio * (14.0 / dist), 2.8 * uPixelRatio, 58.0 * uPixelRatio);',
+                        '    gl_Position = projectionMatrix * mvPosition;',
+                        '}'
+                    ].join('\n'),
+                    fragmentShader: [
+                        'uniform float uBrightness;',
+                        'uniform float uIsDark;',
+                        'varying vec3 vColor;',
+                        'varying float vAlpha;',
+                        'varying float vKind;',
+                        'void main() {',
+                        '    vec2 uv = gl_PointCoord - vec2(0.5);',
+                        '    float d = length(uv);',
+                        '    if (d > 0.5) discard;',
+                        '    float edgeMask = 1.0 - smoothstep(0.26, 0.49, d);',
+                        '    float coreSharp = mix(24.0, 48.0, smoothstep(0.0, 2.0, vKind));',
+                        '    float core = exp(-d * d * coreSharp);',
+                        '    float halo = exp(-d * d * 10.0) * 0.42;',
+                        '    float isHero = step(1.5, vKind);',
+                        '    float spikeX = exp(-abs(uv.y) * 58.0) * exp(-abs(uv.x) * 8.5);',
+                        '    float spikeY = exp(-abs(uv.x) * 58.0) * exp(-abs(uv.y) * 8.5);',
+                        '    float spikes = (spikeX + spikeY) * 0.38 * isHero;',
+                        '    float intensity = (core + halo + spikes) * edgeMask;',
+                        '    vec3 darkColor = mix(vColor, vec3(1.0), clamp(core * 0.85, 0.0, 1.0));',
+                        '    vec3 finalColor = mix(vColor, darkColor, uIsDark);',
+                        '    float alpha = clamp(intensity * vAlpha * uBrightness, 0.0, 1.0);',
+                        '    if (alpha < 0.005) discard;',
+                        '    gl_FragColor = vec4(finalColor, alpha);',
+                        '}'
+                    ].join('\n'),
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+
+                starPoints = new THREE.Points(starGeo, starMaterial);
+                starPoints.userData = { darkColors: darkColors, lightColors: lightColors };
+                starGroup.add(starPoints);
+
+                // Pita debu kosmik diagonal halus
+                const dustCount = 24;
+                const dustPos = new Float32Array(dustCount * 3);
+                for (let i = 0; i < dustCount; i++) {
+                    const t = (i / (dustCount - 1)) - 0.5;
+                    dustPos[i * 3] = t * 34 + (Math.random() - 0.5) * 7.5;
+                    dustPos[i * 3 + 1] = t * 11 + (Math.random() - 0.5) * 4.5;
+                    dustPos[i * 3 + 2] = -14 - Math.random() * 5;
+                }
+                const dustGeo = new THREE.BufferGeometry();
+                dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+                dustMaterial = new THREE.PointsMaterial({
+                    map: createSoftGlowTexture(),
+                    size: 14.0,
+                    sizeAttenuation: true,
+                    transparent: true,
+                    opacity: 0.055,
+                    depthWrite: false,
+                    color: new THREE.Color('#2dd4bf'),
+                    blending: THREE.AdditiveBlending
+                });
+                dustPoints = new THREE.Points(dustGeo, dustMaterial);
+                starGroup.add(dustPoints);
+
+                // Meteor berekor gradien halus
+                const meteorGeo = new THREE.PlaneGeometry(5.8, 0.44);
+                meteorMaterial = new THREE.MeshBasicMaterial({
+                    map: createMeteorStreakTexture(),
+                    transparent: true,
+                    opacity: 0.0,
+                    depthWrite: false,
+                    color: new THREE.Color('#e6fffb'),
+                    blending: THREE.AdditiveBlending
+                });
+                meteorMesh = new THREE.Mesh(meteorGeo, meteorMaterial);
+                meteorMesh.visible = false;
+                starGroup.add(meteorMesh);
+
+                sfScene.add(starGroup);
+                applyThemeToStarfield();
+                isWebGLReady = true;
+            } catch (e) {
+                // Fallback mulus ke ambient CSS orbs jika WebGL tidak aktif
+                isWebGLReady = false;
+            }
+        }
+
+        // Menyesuaikan warna & mode blending bintang saat toggle Light/Dark Mode
+        function applyThemeToStarfield() {
+            if (!starPoints || !starMaterial) return;
+            const isDark = document.documentElement.classList.contains('dark');
+            const colorAttr = starPoints.geometry.getAttribute('aColor');
+            const source = isDark ? starPoints.userData.darkColors : starPoints.userData.lightColors;
+
+            if (colorAttr && source) {
+                colorAttr.array.set(source);
+                colorAttr.needsUpdate = true;
+            }
+
+            starMaterial.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+            starMaterial.uniforms.uBrightness.value = isDark ? 1.0 : 0.65;
+            starMaterial.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+            starMaterial.needsUpdate = true;
+
+            if (dustMaterial) {
+                dustMaterial.color.set(isDark ? '#2dd4bf' : '#0d9488');
+                dustMaterial.opacity = isDark ? 0.055 : 0.035;
+                dustMaterial.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+                dustMaterial.needsUpdate = true;
+            }
+
+            if (meteorMaterial) {
+                meteorMaterial.color.set(isDark ? '#e6fffb' : '#0f766e');
+                meteorMaterial.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+                meteorMaterial.needsUpdate = true;
+            }
+        }
+
+        // Menjaga proporsi kanvas responsif saat layar berubah ukuran / rotasi
+        function handleStarfieldResize() {
+            if (!isWebGLReady || !sfRenderer || !sfCamera) return;
+            const container = document.getElementById('three-container');
+            if (!container) return;
+
+            const width = Math.max(container.clientWidth || window.innerWidth, 320);
+            const height = Math.max(container.clientHeight || 520, 320);
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+            sfCamera.aspect = width / height;
+            sfCamera.updateProjectionMatrix();
+            sfRenderer.setPixelRatio(pixelRatio);
+            sfRenderer.setSize(width, height, false);
+
+            if (starMaterial) {
+                starMaterial.uniforms.uHeight.value = height;
+                starMaterial.uniforms.uPixelRatio.value = pixelRatio;
+            }
+        }
+
+        // Loop animasi utama Starfield (drift, twinkle, parallax & meteor)
+        function animateStarfield() {
+            if (!isWebGLReady || !sfRenderer || !sfScene || !sfCamera || !sfClock || !starGroup) return;
+            requestAnimationFrame(animateStarfield);
+
+            const elapsed = sfClock.getElapsedTime();
+            const delta = Math.min(Math.max(elapsed - lastElapsed, 0.001), 0.05);
+            lastElapsed = elapsed;
+
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (starMaterial) {
+                starMaterial.uniforms.uTime.value = reduceMotion ? 0 : elapsed;
+            }
+
+            parallaxX += (pointerX - parallaxX) * 0.035;
+            parallaxY += (pointerY - parallaxY) * 0.035;
+            starGroup.position.x = -parallaxX * 0.9;
+            starGroup.position.y = parallaxY * 0.55;
+
+            if (!reduceMotion && starPoints) {
+                const posAttr = starPoints.geometry.getAttribute('position');
+                const arr = posAttr.array;
+                const count = starDriftSpeeds.length;
+                for (let i = 0; i < count; i++) {
+                    const iy = i * 3 + 1;
+                    arr[iy] += starDriftSpeeds[i] * delta;
+                    if (arr[iy] > 15) {
+                        arr[iy] = -15;
+                    }
+                }
+                posAttr.needsUpdate = true;
+
+                if (meteorMesh && meteorMaterial) {
+                    if (!meteorState.active) {
+                        meteorState.cooldown -= delta;
+                        if (meteorState.cooldown <= 0) {
+                            meteorState.active = true;
+                            meteorState.x = 6 + Math.random() * 10;
+                            meteorState.y = 3.8 + Math.random() * 3.8;
+                            meteorState.z = -5.5 - Math.random() * 4;
+                            meteorState.vx = -(9.5 + Math.random() * 3.5);
+                            meteorState.vy = -(3.2 + Math.random() * 1.8);
+                            meteorState.life = 0;
+                            meteorState.maxLife = 1.05 + Math.random() * 0.35;
+                            meteorMesh.rotation.z = Math.atan2(meteorState.vy, meteorState.vx);
+                            meteorMesh.visible = true;
+                        }
+                    } else {
+                        meteorState.life += delta;
+                        const progress = meteorState.life / meteorState.maxLife;
+                        meteorState.x += meteorState.vx * delta;
+                        meteorState.y += meteorState.vy * delta;
+                        meteorMesh.position.set(meteorState.x, meteorState.y, meteorState.z);
+
+                        const fadeIn = Math.min(progress / 0.16, 1.0);
+                        const fadeOut = Math.max(0.0, 1.0 - Math.max(0.0, (progress - 0.35) / 0.65));
+                        meteorMaterial.opacity = fadeIn * fadeOut * 0.92;
+
+                        if (progress >= 1.0) {
+                            meteorState.active = false;
+                            meteorMesh.visible = false;
+                            meteorMaterial.opacity = 0;
+                            meteorState.cooldown = 3.2 + Math.random() * 3.8;
+                        }
+                    }
+                }
+            }
+
+            sfRenderer.render(sfScene, sfCamera);
+        }
+
+        // Micro-JS: Animasi angka count-up pada kartu Executive Snapshot
+        function formatKpiNumber(val, decimals) {
+            if (decimals > 0) return val.toFixed(decimals);
+            return Math.round(val).toLocaleString('en-US');
+        }
+
+        function animateHeroCounters() {
+            const counters = document.querySelectorAll('.kpi-counter');
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            counters.forEach(function (el) {
+                const target = parseFloat(el.getAttribute('data-target') || '0');
+                const prefix = el.getAttribute('data-prefix') || '';
+                const suffix = el.getAttribute('data-suffix') || '';
+                const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+
+                if (reduceMotion) {
+                    el.textContent = prefix + formatKpiNumber(target, decimals) + suffix;
+                    return;
+                }
+
+                const duration = 900;
+                const startTime = performance.now();
+
+                function tick(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = target * eased;
+                    el.textContent = prefix + formatKpiNumber(current, decimals) + suffix;
+                    if (progress < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        el.textContent = prefix + formatKpiNumber(target, decimals) + suffix;
+                    }
+                }
+
+                requestAnimationFrame(tick);
+            });
+        }
+
+        // Mengaktifkan efek spotlight & interaksi parallax mouse/touch satu kali saja
+        function initHeroEffects() {
+            if (hasHeroEffectsInit) return;
+            hasHeroEffectsInit = true;
+
+            const cards = document.querySelectorAll('.spotlight-card');
+            cards.forEach(function (card) {
+                card.addEventListener('mousemove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                }, { passive: true });
+            });
+
+            window.addEventListener('mousemove', function (e) {
+                const w = window.innerWidth || 1;
+                const h = window.innerHeight || 1;
+                pointerX = (e.clientX / w - 0.5) * 2;
+                pointerY = (e.clientY / h - 0.5) * 2;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', function (e) {
+                if (!e.touches || e.touches.length === 0) return;
+                const touch = e.touches[0];
+                const w = window.innerWidth || 1;
+                const h = window.innerHeight || 1;
+                pointerX = (touch.clientX / w - 0.5) * 1.6;
+                pointerY = (touch.clientY / h - 0.5) * 1.6;
+            }, { passive: true });
+
+            window.addEventListener('resize', handleStarfieldResize, { passive: true });
+            window.addEventListener('load', handleStarfieldResize, { passive: true });
+
+            initStarfieldScene();
+            animateHeroCounters();
+            if (isWebGLReady) {
+                animateStarfield();
+                setTimeout(handleStarfieldResize, 250);
+            }
+        }
+
         // Initialize interactive sections on load
         function initPortfolioApp() {
             const yearEl = document.getElementById('current-year');
             if (yearEl) yearEl.textContent = new Date().getFullYear();
             showExp('smc');
             initCharts();
+            initHeroEffects();
         }
 
         window.onload = initPortfolioApp;
